@@ -4,8 +4,7 @@ This project implements a Variational Quantum Eigensolver (VQE) pipeline for a H
 
 ZNE is a powerful error mitigation technique that artificially scales the noise of a quantum circuit, tracks the degraded observables, and extrapolates backwards to the zero-noise limit.
 
-**Paper Acknowledgment**  
-This implementation and the underlying mathematics are deeply inspired by the foundational work on error mitigation:
+**Paper Acknowledgment** This implementation and the underlying mathematics are deeply inspired by the foundational work on error mitigation:
 > **"Error mitigation for short-depth quantum circuits"**
 > Kristan Temme, Sergey Bravyi, and Jay M. Gambetta (2017)
 > *Physical Review Letters 119, 180509*
@@ -15,20 +14,20 @@ This implementation and the underlying mathematics are deeply inspired by the fo
 ### The Variational Quantum Eigensolver (VQE)
 VQE is a hybrid quantum-classical algorithm used to find the lowest eigenvalue (ground state energy) of a given Hamiltonian $H$. 
 1. **Quantum State Preparation**: A parameterized quantum circuit (ansatz), $U(\vec{\theta})$, prepares a trial state $|\psi(\vec{\theta})\rangle$.
-2. **Measurement**: The expectation value $E(\vec{\theta}) = \langle\psi(\vec{\theta})| H |\psi(\vec{\theta})\rangle$ is measured.
+2. **Measurement**: The expectation value $E(\vec{\theta}) = \langle\psi(\vec{\theta})|H|\psi(\vec{\theta})\rangle$ is measured.
 3. **Classical Optimization**: A classical optimizer (like the Adam optimizer used here) updates the parameters $\vec{\theta}$ to minimize $E(\vec{\theta})$ and navigate the energy landscape.
 
 ### Zero-Noise Extrapolation (ZNE)
 In real quantum hardware, gates suffer from decoherence and depolarizing errors, pulling the expectation value away from the true, ideal energy. ZNE elegantly circumvents this without requiring complex hardware upgrades.
 
 1. **Noise Scaling via Unitary Folding**: If we cannot subtract noise from the hardware, we intentionally *add* it by a scale factor $c$. We achieve this through Unitary Folding. For any quantum gate $G$, we map:
-   $$ G \rightarrow G G^\dagger G $$
-   Logically, $G G^\dagger G = G$, so the ideal mathematical operation remains entirely identical. Physically, however, it triples the execution time of the gate ($c=3$), meaning the qubit experiences exactly 3x the depolarizing noise.
+   $$G \rightarrow GG^\dagger G$$
+   Logically, $GG^\dagger G = G$, so the ideal mathematical operation remains entirely identical. Physically, however, it triples the execution time of the gate ($c=3$), meaning the qubit experiences exactly 3x the depolarizing noise.
    
-2. **Richardson Extrapolation**: By evaluating the energy at multiple elevated noise scale factors (e.g., $c = \{1, 3, 5\}$), we map out the "noise curve". We then perform Richardson Extrapolation, taking a carefully weighted linear combination of these values to mathematically cancel out the first few orders of the noise parameter and project backward to the $c=0$ limit:
-   $$ E_{mitigated} = \sum_j \gamma_j E(c_j) $$
+2. **Richardson Extrapolation**: By evaluating the energy at multiple elevated noise scale factors (e.g., $c=\{1,3,5\}$), we map out the "noise curve". We then perform Richardson Extrapolation, taking a carefully weighted linear combination of these values to mathematically cancel out the first few orders of the noise parameter and project backward to the $c=0$ limit:
+   $$E_{mitigated} = \sum_j \gamma_j E(c_j)$$
    Where the Richardson Weights are defined as:
-   $$ \gamma_j = \prod_{m \neq j} \frac{c_m}{c_j - c_m} $$
+   $$\gamma_j = \prod_{m \neq j} \frac{c_m}{c_j - c_m}$$
 
 ## Project Structure
 
@@ -51,4 +50,3 @@ source .venv/bin/activate
 
 # Run the complete pipeline
 python3 main.py
-```
